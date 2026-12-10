@@ -61,6 +61,7 @@
   .favs .heart svg { width: 16px; height: 16px; }
   .empty { color: var(--muted); padding: 12px 16px; margin: 0; }
   .sorts .arrow { font-size: 1.35em; line-height: 0; vertical-align: -0.08em; margin-left: 5px; }
+  a { color: white }
   /* enough empty space right of the page: sidebar fills it; the page never moves */
   @media (min-width: 1400px) {
     .drawer {
@@ -74,7 +75,7 @@
 <body>
 <header>
   <h1>tiny desk radio</h1>
-  <button id="sound" type="button">tune in</button>
+  <span><button type="button"><a href="https://www.npr.org/support" target="_blank">support public media</a></button> <button id="sound" type="button">tune in</button></span>
 </header>
 <div class="screen">
   <div id="player"></div>
