@@ -9,6 +9,7 @@ Everyone who opens the site hears the same video at the same second.
   The schedule depends only on time: cycles start 2026-12-10 00:00 UTC, each cycle plays every video
   added at least a day before it starts, shuffled with the cycle number as the seed.
 - `/api/videos`: every video's id, title, upload date and views (for the favorites sidebar).
+- Nothing the viewer does may move, resize, cover or scroll the video. The favorites sidebar only fills the empty space right of the page (1400px+ windows); otherwise it renders below the page with no auto-scroll.
 - Favorites, sort choice and subtitles (off by default, `c` toggles) live in the viewer's browser storage.
 - Daily cron (06:17 UTC) reads the playlist feed and appends new videos to KV `list` (never removes).
 - A video that fails to embed is reported by the page, checked with oEmbed, added to KV `bad`, and

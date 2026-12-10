@@ -266,9 +266,6 @@
     $("menu").setAttribute("aria-expanded", String(open));
     if (open) {
       renderFavs();
-      if (!matchMedia("(min-width: 1400px)").matches) {
-        $("drawer").scrollIntoView({ behavior: "smooth", block: "start" });
-      }
       loadMeta().then(renderFavs);
     }
   }
