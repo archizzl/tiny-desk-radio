@@ -1,0 +1,15 @@
+{
+  "name": "tiny-desk-radio",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-05-01",
+  "account_id": "649c6a97581779191e3dc398a800044b",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "rfr.org.uk", "custom_domain": true },
+    { "pattern": "www.rfr.org.uk", "custom_domain": true }
+  ],
+  "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "kv_namespaces": [{ "binding": "KV", "id": "d5a0557eae834c908fae0afead14ab39" }],
+  "triggers": { "crons": ["17 6 * * *"] },
+  "observability": { "enabled": true }
+}

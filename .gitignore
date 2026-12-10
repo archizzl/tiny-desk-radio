@@ -1,0 +1,5 @@
+node_modules/
+.wrangler/
+data/raw.json
+data/err.txt
+.dev.vars
