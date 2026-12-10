@@ -44,7 +44,6 @@
   .heart.on { color: var(--live); }
   .heart.on svg { fill: currentColor; }
 
-  :root { --drawer: clamp(240px, 32vw, 380px); }
   /* no room beside the video: favorites open below the page */
   .drawer { display: none; flex-direction: column; margin: 32px -16px 0; border-top: 1px solid var(--line); }
   .drawer.open { display: flex; }
@@ -61,15 +60,12 @@
   .favs .heart svg { width: 16px; height: 16px; }
   .empty { color: var(--muted); padding: 12px 16px; margin: 0; }
   .sorts .arrow { font-size: 1.35em; line-height: 0; vertical-align: -0.08em; margin-left: 5px; }
-  /* room beside the video: sidebar, page squeezed to fit */
-  @media (min-width: 600px) {
+  /* enough empty space right of the page: sidebar fills it; the page never moves */
+  @media (min-width: 1400px) {
     .drawer {
-      position: fixed; top: 0; right: 0; bottom: 0; width: var(--drawer); margin: 0;
+      position: fixed; top: 0; right: 0; bottom: 0; margin: 0;
+      width: min(380px, calc((100% - 960px) / 2));
       background: var(--bg); border-top: 0; border-left: 1px solid var(--line);
-    }
-    html.drawer-open body {
-      margin-right: var(--drawer);
-      margin-left: max(0px, calc((100% - var(--drawer) - 960px) / 2));
     }
   }
 </style>
@@ -267,11 +263,10 @@
 
   function openDrawer(open) {
     $("drawer").classList.toggle("open", open);
-    document.documentElement.classList.toggle("drawer-open", open);
     $("menu").setAttribute("aria-expanded", String(open));
     if (open) {
       renderFavs();
-      if (!matchMedia("(min-width: 600px)").matches) {
+      if (!matchMedia("(min-width: 1400px)").matches) {
         $("drawer").scrollIntoView({ behavior: "smooth", block: "start" });
       }
       loadMeta().then(renderFavs);
