@@ -176,13 +176,15 @@ async function refresh(env) {
   for (const entry of xml.split("<entry>").slice(1)) {
     const id = entry.match(/<yt:videoId>([^<]+)/)?.[1];
     const t = entry.match(/<title>([^<]*)/)?.[1];
-    if (id && !known.has(id)) found.push({ id, t: unescape(t || "") });
+    const u = (entry.match(/<published>([^<]+)/)?.[1] || "").slice(0, 10);
+    const v = +(entry.match(/<media:statistics views="(\d+)"/)?.[1] || 0);
+    if (id && !known.has(id)) found.push({ id, t: unescape(t || ""), u, v });
   }
   const added = [];
   for (const v of found.reverse()) {
     if (!(await embeddable(v.id))) continue;
     const d = await duration(env, v.id);
-    if (d > 60) added.push({ id: v.id, t: v.t, d, a: Date.now() });
+    if (d > 60) added.push({ id: v.id, t: v.t, d, u: v.u, v: v.v, a: Date.now() });
   }
   if (added.length) {
     await env.KV.put("list", JSON.stringify([...state.list, ...added]));
@@ -203,6 +205,12 @@ async function report(env, id) {
   return true;
 }
 
+let seedIndex = null;
+function seedMeta() {
+  if (!seedIndex) seedIndex = new Map(seedList.map((x) => [x.id, x]));
+  return seedIndex;
+}
+
 // ---------- entry points ----------
 
 const json = (body, status = 200) =>
@@ -215,6 +223,19 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (url.pathname === "/api/now") return json(await nowPlaying(env));
+    if (url.pathname === "/api/videos") {
+      const { list } = await load(env);
+      const seed = seedMeta();
+      const body = list.map((x) => ({
+        id: x.id,
+        t: x.t,
+        u: x.u || seed.get(x.id)?.u || "",
+        v: x.v || seed.get(x.id)?.v || 0,
+      }));
+      return new Response(JSON.stringify(body), {
+        headers: { "content-type": "application/json", "cache-control": "public, max-age=3600" },
+      });
+    }
     if (url.pathname === "/api/bad" && req.method === "POST") {
       const { id } = await req.json().catch(() => ({}));
       const marked = await report(env, String(id || ""));

@@ -5,6 +5,7 @@
     python3 scripts/build.py
 """
 import json
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -33,6 +34,42 @@ def embeddable(vid):
     return True  # network trouble: keep it; the runtime check catches real failures
 
 
+def meta(vid):
+    """Upload date (YYYY-MM-DD) and view count from YouTube's player endpoint."""
+    body = json.dumps({
+        "videoId": vid,
+        "context": {"client": {"clientName": "WEB", "clientVersion": "2.20241126.01.00", "hl": "en"}},
+    }).encode()
+    for _ in range(3):
+        try:
+            req = urllib.request.Request(
+                "https://www.youtube.com/youtubei/v1/player?prettyPrint=false",
+                data=body, headers={"content-type": "application/json"},
+            )
+            with urllib.request.urlopen(req, timeout=20) as r:
+                d = json.load(r)
+            m = d.get("microformat", {}).get("playerMicroformatRenderer", {})
+            date = (m.get("publishDate") or m.get("uploadDate") or "")[:10]
+            views = int(d.get("videoDetails", {}).get("viewCount") or 0)
+            if date:
+                return date, views
+        except Exception:
+            pass
+    # YouTube sometimes answers with a bot check; yt-dlp gets past it
+    try:
+        out = subprocess.run(
+            ["yt-dlp", "--skip-download", "--no-warnings", "--print", "%(upload_date)s %(view_count)s",
+             f"https://www.youtube.com/watch?v={vid}"],
+            capture_output=True, text=True, timeout=120,
+        ).stdout.split()
+        if len(out) == 2 and len(out[0]) == 8:
+            d = out[0]
+            return f"{d[:4]}-{d[4:6]}-{d[6:]}", int(out[1]) if out[1].isdigit() else 0
+    except Exception:
+        pass
+    return "", 0
+
+
 def main():
     entries = json.loads(RAW.read_text())["entries"]
     items = [
@@ -42,6 +79,14 @@ def main():
     ]
     with ThreadPoolExecutor(16) as pool:
         ok = list(pool.map(lambda it: embeddable(it["id"]), items))
+    with ThreadPoolExecutor(6) as pool:
+        metas = list(pool.map(lambda it: meta(it["id"]), items))
+    by_id = {e["id"]: e for e in entries}
+    for it, (date, views) in zip(items, metas):
+        it["u"] = date
+        it["v"] = views or int(by_id[it["id"]].get("view_count") or 0)
+    missing = sum(1 for it in items if not it["u"])
+    print(f"{missing} without upload date", file=sys.stderr)
     dropped = [it for it, good in zip(items, ok) if not good]
     items = [it for it, good in zip(items, ok) if good]
     # oldest first, so new uploads append at the end

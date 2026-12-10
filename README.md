@@ -3,11 +3,13 @@
 https://rfr.org.uk — every Tiny Desk concert from NPR Music's YouTube playlist, shuffled, on loop.
 Everyone who opens the site hears the same video at the same second.
 
-- `src/videos.json`: the playlist (id, title, seconds), oldest first. Rebuild from scratch:
+- `src/videos.json`: the playlist (id, title, seconds, upload date, views), oldest first. Rebuild from scratch:
   `yt-dlp --flat-playlist -J "https://www.youtube.com/playlist?list=PL1B627337ED6F55F0" > data/raw.json && python3 scripts/build.py`
 - `src/worker.js`: `/api/now` returns the current and next items with start times and the server clock.
   The schedule depends only on time: cycles start 2026-12-10 00:00 UTC, each cycle plays every video
   added at least a day before it starts, shuffled with the cycle number as the seed.
+- `/api/videos`: every video's id, title, upload date and views (for the favorites sidebar).
+- Favorites, sort choice and subtitles (off by default, `c` toggles) live in the viewer's browser storage.
 - Daily cron (06:17 UTC) reads the playlist feed and appends new videos to KV `list` (never removes).
 - A video that fails to embed is reported by the page, checked with oEmbed, added to KV `bad`, and
   replaced in its slot by the next playable video that is at least as long.
