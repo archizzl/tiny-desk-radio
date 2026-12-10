@@ -144,6 +144,30 @@
     $("sound").textContent = on ? "mute" : "tune in";
   }
 
+  let captions = true;
+  try { captions = localStorage.getItem("captions") !== "off"; } catch {}
+
+  let track = null;
+
+  function applyCaptions() {
+    if (!ready) return;
+    const cur = player.getOption("captions", "track");
+    if (cur && cur.languageCode) track = cur;
+    if (captions) {
+      player.loadModule("captions");
+      player.setOption("captions", "track", track || { languageCode: "en" });
+    } else {
+      player.setOption("captions", "track", {});
+    }
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key.toLowerCase() !== "c" || e.metaKey || e.ctrlKey || e.altKey) return;
+    captions = !captions;
+    try { localStorage.setItem("captions", captions ? "on" : "off"); } catch {}
+    applyCaptions();
+  });
+
   $("sound").addEventListener("click", () => setSound(muted));
   $("shield").addEventListener("click", () => setSound(muted));
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refetch().then(tick); });
@@ -165,6 +189,9 @@
           if (muted) player.mute(); else player.unMute();
           player.playVideo();
           tick();
+        },
+        onStateChange: (e) => {
+          if (e.data === YT.PlayerState.PLAYING && !captions) applyCaptions();
         },
         onError: (e) => {
           const bad = current();
