@@ -233,7 +233,7 @@ export default {
         v: x.v || seed.get(x.id)?.v || 0,
       }));
       return new Response(JSON.stringify(body), {
-        headers: { "content-type": "application/json", "cache-control": "public, max-age=3600" },
+        headers: { "content-type": "application/json", "cache-control": "no-cache" },
       });
     }
     if (url.pathname === "/api/bad" && req.method === "POST") {

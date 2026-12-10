@@ -239,7 +239,7 @@
       const text = document.createElement("div");
       const m = document.createElement("div");
       m.className = "meta";
-      m.textContent = [r.u && day(r.u), r.v && views(r.v), "saved " + day(new Date(r.s).toISOString())]
+      m.textContent = [r.u && "uploaded " + day(r.u), r.v && views(r.v), "saved " + day(new Date(r.s).toISOString())]
         .filter(Boolean).join(" · ");
       text.append(link(r), m);
       const h = document.createElement("button");
@@ -256,7 +256,7 @@
   async function loadMeta() {
     if (meta) return;
     try {
-      const r = await fetch("/api/videos");
+      const r = await fetch("/api/videos", { cache: "no-cache" });
       meta = new Map((await r.json()).map((x) => [x.id, x]));
     } catch {}
   }
